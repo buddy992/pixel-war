@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="Pixel War — choose your side, claim pixels, and help Doom or Thor win.">
+<title>Pixel War — Doom vs Thor</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263650;--muted:#9aa9bf;--doom:#48df79;--thor:#ffc64e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#24385d 0,transparent 45%),var(--bg);color:#f4f7fc;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button{font:inherit}.wrap{width:min(1100px,100% - 28px);margin:auto;padding:28px 0 40px}
+header{text-align:center;padding:12px 0 24px}.kicker{font-size:11px;letter-spacing:3px;font-weight:900;color:#a8bad5}.logo{font-size:clamp(42px,9vw,76px);font-weight:1000;letter-spacing:-4px;line-height:1;margin:10px 0;background:linear-gradient(90deg,var(--doom),#f7f8ff,var(--thor));color:transparent;background-clip:text}.sub{color:var(--muted);margin:8px 0 0}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:13px}.team{border:1px solid var(--line);border-radius:18px;padding:16px;background:linear-gradient(145deg,#15243a,#101827);min-width:0}.team.doom{border-top:3px solid var(--doom)}.team.thor{border-top:3px solid var(--thor)}.team-title{display:flex;align-items:center;gap:10px}.team-icon{font-size:27px}.team h2{font-size:17px;margin:0}.team small{color:var(--muted)}.money{font-size:clamp(24px,5vw,34px);font-weight:900;margin:8px 0 0;font-variant-numeric:tabular-nums}.meter{height:8px;background:#29364b;border-radius:30px;overflow:hidden;margin-top:10px}.meter span{height:100%;display:block;width:0}.doom .meter span{background:var(--doom)}.thor .meter span{background:var(--thor)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat{padding:12px}.stat b{display:block;font-size:clamp(16px,3vw,22px);font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:16px;margin-top:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted)}.small{font-size:12px}.switch{display:flex;gap:8px}.btn{border:1px solid var(--line);border-radius:11px;background:#1a2940;color:#fff;padding:10px 14px;font-weight:800;cursor:pointer}.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}.btn.doom.active{background:#153b29;border-color:var(--doom)}.btn.thor.active{background:#48391a;border-color:var(--thor)}.btn.claim{background:#f2f5fb;color:#101827;border:0}.btn:disabled{opacity:.45;cursor:not-allowed}
+.board-frame{overflow:auto;max-height:65vh;background:#070b13;border:1px solid #33425d;border-radius:12px;padding:8px;margin-top:14px;touch-action:pan-x pan-y}.board-inner{width:min(100%,720px);min-width:300px;margin:auto}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;touch-action:pan-x pan-y}
+.pixel-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.pixel-row .spacer{flex:1}.notice{background:#17243a;border:1px solid #293d5c;color:#cbd8ec;border-radius:11px;padding:11px 13px;margin-top:12px;font-size:13px}.notice.error{border-color:#8b5a38;color:#ffe0bd}.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}.rule{padding:13px;border-radius:13px;background:#0d1524;border:1px solid var(--line)}.rule b{display:block;margin-bottom:3px}.rule span{font-size:12px;color:var(--muted)}footer{text-align:center;color:#73829a;font-size:12px;margin-top:22px}
+@media(max-width:560px){.wrap{width:min(100% - 20px,1100px);padding-top:17px}.team{padding:12px}.team h2{font-size:15px}.panel{padding:12px}.rules{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.btn{padding:9px 11px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="kicker">ONE MILLION PIXELS. ONE EPIC RIVALRY.</div>
+  <div class="logo">PIXEL WAR</div>
+  <p class="sub">Choose your side. Claim a pixel. Help your team win.</p>
+</header>
+
+<section class="teams" aria-label="Team scores">
+  <article class="team doom">
+    <div class="team-title"><span class="team-icon" aria-hidden="true">💀</span><div><h2>TEAM DOOM</h2><small>Green territory · 500,000 pixels</small></div></div>
+    <div class="money" id="doomMoney">$0</div><small><span id="doomCount">0</span> pixels claimed</small>
+    <div class="meter"><span id="doomMeter"></span></div>
+  </article>
+  <article class="team thor">
+    <div class="team-title"><span class="team-icon" aria-hidden="true">⚡</span><div><h2>TEAM THOR</h2><small>Gold territory · 500,000 pixels</small></div></div>
+    <div class="money" id="thorMoney">$0</div><small><span id="thorCount">0</span> pixels claimed</small>
+    <div class="meter"><span id="thorMeter"></span></div>
+  </article>
+</section>
+
+<section class="stats" aria-label="Challenge totals">
+  <div class="stat"><b id="claimedTotal">0 / 1,000,000</b><span>Pixels claimed</span></div>
+  <div class="stat"><b id="demoRevenue">$0</b><span>Demo total value</span></div>
+  <div class="stat"><b id="leftTotal">1,000,000</b><span>Pixels available</span></div>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <div><b>Pick your team</b><div class="muted small">Choose a team, then tap an empty pixel in its half.</div></div>
+    <div class="switch">
+      <button class="btn doom active" id="doomPick" type="button" aria-pressed="true">💀 Doom</button>
+      <button class="btn thor" id="thorPick" type="button" aria-pressed="false">⚡ Thor</button>
+    </div>
+  </div>
+  <div class="board-frame"><div class="board-inner"><canvas id="pixelBoard" width="1000" height="1000" aria-label="One million pixel board. Doom is on the left and Thor is on the right."></canvas></div></div>
+  <div class="legend"><span><i class="dot" style="background:#48df79"></i>Doom claimed</span><span><i class="dot" style="background:#ffc64e"></i>Thor claimed</span><span><i class="dot" style="background:#35445d"></i>Available</span></div>
+  <div class="pixel-row">
+    <b id="selectionLabel">Selected: Team Doom</b>
+    <span class="muted small" id="pixelPosition">No pixel selected</span>
+    <span class="spacer"></span>
+    <button class="btn claim" id="claimPixel" type="button" disabled>Claim pixel · $1 (demo)</button>
+  </div>
+  <div class="notice" id="status" role="status" aria-live="polite">Prototype mode: pixel claims are saved only in this browser. No payment is taken.</div>
+</section>
+
+<section class="panel">
+  <b>How the challenge works</b>
+  <div class="rules">
+    <div class="rule"><b>1. Choose a team</b><span>Doom owns the left half; Thor owns the right half.</span></div>
+    <div class="rule"><b>2. Select a pixel</b><span>Tap any available square on your chosen team's side.</span></div>
+    <div class="rule"><b>3. Claim in demo</b><span>Each pixel represents $1, but this prototype does not charge money.</span></div>
+  </div>
+  <p class="muted small">This is a local prototype, not yet a public shared board. Claims on one device are not visible to other visitors. Real accounts, shared ownership, and payment processing will be added only after the backend and legal/payment setup are ready.</p>
+</section>
+<footer>PIXEL WAR · Fan-made fan challenge concept. Not affiliated with Marvel or any game publisher.</footer>
+</main>
+<script>
+(() => {
+  "use strict";
+  const N=1000, HALF=500, STORE="pixel-war-website-demo-v2";
+  const canvas=document.getElementById("pixelBoard"), ctx=canvas.getContext("2d",{alpha:false});
+  const el=id=>document.getElementById(id);
+  let team="doom", selected=null, claims=new Map();
+  try {
+    const saved=JSON.parse(localStorage.getItem(STORE)||"[]");
+    if(Array.isArray(saved)) saved.forEach(p=>{
+      if(p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<N&&p.y>=0&&p.y<N&&(p.team==="doom"||p.team==="thor"))
+        claims.set(p.y*N+p.x,p.team);
+    });
+  } catch(_){}
+  function draw(){
+    ctx.fillStyle="#35445d";ctx.fillRect(0,0,N,N);
+    ctx.fillStyle="#142d20";ctx.fillRect(0,0,HALF,N);
+    ctx.fillStyle="#382d17";ctx.fillRect(HALF,0,HALF,N);
+    for(const [index,owner] of claims){
+      ctx.fillStyle=owner==="doom"?"#48df79":"#ffc64e";
+      ctx.fillRect(index%N,Math.floor(index/N),1,1);
+    }
+    ctx.fillStyle="rgba(255,255,255,.65)";ctx.fillRect(HALF-1,0,2,N);
+    ctx.textAlign="center";ctx.font="bold 34px system-ui";ctx.fillStyle="rgba(255,255,255,.45)";
+    ctx.fillText("DOOM",250,55);ctx.fillText("THOR",750,55);
+    if(selected){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(selected.x-1,selected.y-1,3,3);}
+  }
+  function updateCounts(){
+    let doom=0,thor=0;
+    for(const owner of claims.values()) owner==="doom"?doom++:thor++;
+    const total=doom+thor;
+    el("doomCount").textContent=doom.toLocaleString();
+    el("thorCount").textContent=thor.toLocaleString();
+    el("doomMoney").textContent="$"+doom.toLocaleString();
+    el("thorMoney").textContent="$"+thor.toLocaleString();
+    el("claimedTotal").textContent=total.toLocaleString()+" / 1,000,000";
+    el("demoRevenue").textContent="$"+total.toLocaleString();
+    el("leftTotal").textContent=(1000000-total).toLocaleString();
+    el("doomMeter").style.width=(doom/500000*100)+"%";
+    el("thorMeter").style.width=(thor/500000*100)+"%";
+  }
+  function save(){
+    try{localStorage.setItem(STORE,JSON.stringify(Array.from(claims,([i,owner])=>({x:i%N,y:Math.floor(i/N),team:owner}))));}
+    catch(_){el("status").textContent="Browser storage is full or unavailable; this claim may not persist.";}
+  }
+  function choose(next){
+    team=next;
+    el("doomPick").classList.toggle("active",team==="doom");
+    el("thorPick").classList.toggle("active",team==="thor");
+    el("doomPick").setAttribute("aria-pressed",String(team==="doom"));
+    el("thorPick").setAttribute("aria-pressed",String(team==="thor"));
+    el("selectionLabel").textContent="Selected: Team "+(team==="doom"?"Doom":"Thor");
+    if(selected&&((selected.x<HALF)!==(team==="doom")))selected=null;
+    updateSelection();draw();
+  }
+  function updateSelection(){
+    if(!selected){el("pixelPosition").textContent="No pixel selected";el("claimPixel").disabled=true;return;}
+    const owner=claims.get(selected.y*N+selected.x);
+    el("pixelPosition").textContent=`Pixel (${selected.x+1}, ${selected.y+1}) · ${owner?"Already claimed":"Available"}`;
+    el("claimPixel").disabled=Boolean(owner);
+  }
+  canvas.addEventListener("click",event=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=Math.max(0,Math.min(N-1,Math.floor((event.clientX-rect.left)/rect.width*N)));
+    const y=Math.max(0,Math.min(N-1,Math.floor((event.clientY-rect.top)/rect.height*N)));
+    const side=x<HALF?"doom":"thor";
+    if(side!==team){el("status").textContent="That pixel belongs to Team "+(side==="doom"?"Doom":"Thor")+"'s territory. Select that team first.";el("status").classList.add("error");return;}
+    el("status").classList.remove("error");selected={x,y};updateSelection();draw();
+  });
+  el("doomPick").addEventListener("click",()=>choose("doom"));
+  el("thorPick").addEventListener("click",()=>choose("thor"));
+  el("claimPixel").addEventListener("click",()=>{
+    if(!selected)return;
+    const index=selected.y*N+selected.x;
+    if(claims.has(index)){updateSelection();return;}
+    claims.set(index,team);save();updateCounts();updateSelection();draw();
+    el("status").classList.remove("error");
+    el("status").textContent="Pixel claimed in demo mode. No money was charged.";
+  });
+  updateCounts();updateSelection();draw();
+})();
+</script>
+</body>
+</html>
